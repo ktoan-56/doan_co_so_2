@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Ghi chú MongoDB + Node</title>
+</head>
+<body>
+  <h1>Ghi chú MongoDB + Node.js</h1>
+
+  <input id="title" placeholder="Tiêu đề">
+  <input id="content" placeholder="Nội dung">
+  <button onclick="addNote()">Thêm ghi chú</button>
+
+  <h2>Danh sách ghi chú:</h2>
+  <ul id="notes"></ul>
+
+  <script>
+    async function loadNotes() {
+      const res = await fetch('/notes');
+      const notes = await res.json();
+      document.getElementById('notes').innerHTML = notes
+        .map(n => `<li><b>${n.title}</b>: ${n.content}</li>`)
+        .join('');
+    }
+
+    async function addNote() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+
+      await fetch('/notes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ title, content })
+      });
+
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+  <script src="server.js"></script>
+</body>
+</html>
